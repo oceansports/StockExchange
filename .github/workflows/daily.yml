@@ -1,0 +1,32 @@
+name: daily
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"   # 05:30 sáng giờ Việt Nam, Thứ Ba đến Thứ Bảy
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install --upgrade yfinance
+      - run: python update.py
+        env:
+          ZALO_TOKEN: ${{ secrets.ZALO_TOKEN }}
+          ZALO_CHAT_ID: ${{ secrets.ZALO_CHAT_ID }}
+          WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
+          WHATSAPP_APIKEY: ${{ secrets.WHATSAPP_APIKEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - uses: actions/upload-pages-artifact@v4
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v5
