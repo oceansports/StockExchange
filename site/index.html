@@ -1,0 +1,26 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Bảng theo dõi cổ phiếu</title>
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#14242f;--mute:#5b6b76;--up:#087a55;--down:#b3364a;--line:#d5dee4;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a22;--card:#172631;--ink:#e6eef3;--mute:#9db0bc;--up:#4fd1a1;--down:#ff8b9a;--line:#2a3d4a}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px}p,small{color:var(--mute)}
+article{background:var(--card);border-top:4px solid var(--line);padding:14px 16px;margin:14px 0}
+article.buy{border-color:var(--up)}article.sell{border-color:var(--down)}
+header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:20px;font-variant-numeric:tabular-nums}
+.u{color:var(--up)}.d{color:var(--down)}svg{width:100%;height:70px}a{color:inherit}ul{padding-left:18px}
+</style></head><body><main><h1>Bảng theo dõi cổ phiếu</h1><p id="s">Đang tải…</p><div id="l"></div>
+<p>Tín hiệu được tính tự động theo quy tắc kỹ thuật, có thể sai và không phải lời khuyên đầu tư. Tin tức chỉ để đọc, chưa được tính vào tín hiệu.</p></main>
+<script>
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function line(a){const lo=Math.min(...a),r=Math.max(...a)-lo||1;
+return `<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-label="Giá 90 phiên"><polyline fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" points="${a.map((v,i)=>i*100/(a.length-1)+','+(38-(v-lo)/r*36)).join(' ')}"/></svg>`}
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+s.textContent='Cập nhật: '+new Date(d.updated).toLocaleString('vi-VN')+(d.errors.length?'. Không lấy được: '+d.errors.join(', '):'');
+l.innerHTML=d.stocks.map(x=>`<article class="${x.signal.endsWith('mua')?'buy':x.signal.endsWith('bán')?'sell':''}">
+<header><b>${esc(x.symbol)}</b><span>$${x.price} <span class="${x.change<0?'d':'u'}">${x.change>0?'+':''}${x.change}%</span></span></header>
+<b>${x.signal}</b><br><small>Phiên ${x.date}, RSI ${x.rsi}, khối lượng ${x.volume} lần trung bình 20 phiên</small>
+${line(x.history)}<div>${x.why.map(esc).join('<br>')}</div>
+<ul>${x.news.filter(n=>/^https?:/.test(n.url)).map(n=>`<li><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a></li>`).join('')}</ul></article>`).join('')
+}).catch(()=>s.textContent='Chưa có dữ liệu. Vào tab Actions, chọn "daily" rồi bấm "Run workflow".');
+</script></body></html>
